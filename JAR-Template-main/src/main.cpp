@@ -38,22 +38,22 @@ Drive chassis(
 //HOLONOMIC_TWO_ROTATION
 //
 //Write it here:
-ZERO_TRACKER_NO_ODOM,
+TANK_TWO_ROTATION,
 
 //Add the names of your Drive motors into the motor groups below, separated by commas, i.e. motor_group(Motor1,Motor2,Motor3).
 //You will input whatever motor names you chose when you configured your robot using the sidebar configurer, they don't have to be "Motor1" and "Motor2".
 
 //Left Motors:
-motor_group(),
+motor_group(LeftFront, LeftBack),
 
 //Right Motors:
-motor_group(),
+motor_group(RightFront, RightBack),
 
 //Specify the PORT NUMBER of your inertial sensor, in PORT format (i.e. "PORT1", not simply "1"):
-PORT1,
+PORT1, // TODO: Set to the inertial sensor's actual port.
 
 //Input your wheel diameter. (4" omnis are actually closer to 4.125"):
-3.25,
+4.125,
 
 //External ratio, must be in decimal, in the format of input teeth/output teeth.
 //If your motor has an 84-tooth gear and your wheel has a 60-tooth gear, this value will be 1.4.
@@ -76,15 +76,15 @@ PORT1,
 
 //FOR HOLONOMIC DRIVES ONLY: Input your drive motors by position. This is only necessary for holonomic drives, otherwise this section can be left alone.
 //LF:      //RF:    
-PORT1,     -PORT2,
+PORT2,     PORT5,
 
 //LB:      //RB: 
-PORT3,     -PORT4,
+-PORT4,    -PORT6,
 
 //If you are using position tracking, this is the Forward Tracker port (the tracker which runs parallel to the direction of the chassis).
 //If this is a rotation sensor, enter it in "PORT1" format, inputting the port below.
 //If this is an encoder, enter the port as an integer. Triport A will be a "1", Triport B will be a "2", etc.
-3,
+PORT7, // TODO: Set to the forward rotation sensor's actual port.
 
 //Input the Forward Tracker diameter (reverse it to make the direction switch):
 2.75,
@@ -95,7 +95,7 @@ PORT3,     -PORT4,
 -2,
 
 //Input the Sideways Tracker Port, following the same steps as the Forward Tracker Port:
-1,
+PORT8, // TODO: Set to the sideways rotation sensor's actual port.
 
 //Sideways tracker diameter (reverse to make the direction switch):
 -2.75,
@@ -118,6 +118,10 @@ bool auto_started = false;
 void pre_auton() {
   // Initializing Robot Configuration. DO NOT REMOVE!
   vexcodeInit();
+  chassis.Gyro.calibrate();
+  while (chassis.Gyro.is_calibrating()) {
+    wait(20, msec);
+  }
   default_constants();
 
   while(!auto_started){
