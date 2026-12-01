@@ -14,6 +14,8 @@ extern motor RightFront;
 extern motor RightBack;
 extern motor LiftLeft;
 extern motor LiftRight;
+extern motor Claw;
+extern motor Intake;
 extern motor_group LiftMotors;
 
 

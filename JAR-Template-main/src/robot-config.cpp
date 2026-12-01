@@ -20,6 +20,8 @@ motor RightFront = motor(PORT5, ratio18_1, false); // PORT NEEDED; verify revers
 motor RightBack = motor(PORT6, ratio18_1, true);  // PORT NEEDED; verify reversal
 motor LiftLeft = motor(PORT3, ratio18_1, false); // PORT NEEDED; verify reversal
 motor LiftRight = motor(PORT9, ratio18_1, true); // PORT NEEDED; verify reversal
+motor Claw = motor(PORT7, ratio18_1, false);
+motor Intake = motor(PORT8, ratio18_1, false);
 motor_group LiftMotors = motor_group(LiftLeft, LiftRight);
 
 void vexcodeInit( void ) {
