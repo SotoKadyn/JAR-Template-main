@@ -23,6 +23,7 @@ motor LiftRight = motor(PORT9, ratio18_1, true); // PORT NEEDED; verify reversal
 motor Claw = motor(PORT7, ratio18_1, false);
 motor Intake = motor(PORT8, ratio18_1, false);
 motor_group LiftMotors = motor_group(LiftLeft, LiftRight);
+digital_out LargePiston = digital_out(Brain.ThreeWirePort.A);
 
 void vexcodeInit( void ) {
   // nothing to initialize

@@ -118,6 +118,8 @@ bool auto_started = false;
 void pre_auton() {
   // Initializing Robot Configuration. DO NOT REMOVE!
   vexcodeInit();
+  LiftLeft.setPosition(0, degrees);
+  LiftRight.setPosition(0, degrees);
   chassis.Gyro.calibrate();
   while (chassis.Gyro.is_calibrating()) {
     wait(20, msec);
@@ -216,6 +218,16 @@ void autonomous(void) {
 /*---------------------------------------------------------------------------*/
 
 void usercontrol(void) {
+  bool buttonAPreviouslyPressed = false;
+  bool buttonBPreviouslyPressed = false;
+  bool buttonDownPreviouslyPressed = false;
+  bool buttonLeftPreviouslyPressed = false;
+  bool buttonRightPreviouslyPressed = false;
+  bool clawRunning = false;
+  bool liftReturningHome = false;
+  int intakeDirection = 0;
+  timer clawTimer;
+
   // User control code here, inside the loop
   while (1) {
     // This is the main execution loop for the user control program.
@@ -230,6 +242,70 @@ void usercontrol(void) {
     //Replace this line with chassis.control_tank(); for tank drive 
     //or chassis.control_holonomic(); for holo drive.
     chassis.control_arcade();
+
+    bool buttonAPressed = Controller1.ButtonA.pressing();
+    bool buttonBPressed = Controller1.ButtonB.pressing();
+    bool buttonDownPressed = Controller1.ButtonDown.pressing();
+    bool buttonLeftPressed = Controller1.ButtonLeft.pressing();
+    bool buttonRightPressed = Controller1.ButtonRight.pressing();
+    bool liftUpPressed = Controller1.ButtonR1.pressing();
+    bool liftDownPressed = Controller1.ButtonR2.pressing();
+
+    if (buttonAPressed && !buttonAPreviouslyPressed) {
+      Claw.spin(forward, 100, pct);
+      clawTimer.reset();
+      clawRunning = true;
+    } else if (buttonBPressed && !buttonBPreviouslyPressed) {
+      Claw.spin(reverse, 100, pct);
+      clawTimer.reset();
+      clawRunning = true;
+    }
+
+    buttonAPreviouslyPressed = buttonAPressed;
+    buttonBPreviouslyPressed = buttonBPressed;
+
+    if (buttonDownPressed && !buttonDownPreviouslyPressed) {
+      if (intakeDirection == 1) {
+        Intake.stop();
+        intakeDirection = 0;
+      } else {
+        Intake.spin(forward, 100, pct);
+        intakeDirection = 1;
+      }
+    }
+    if (buttonLeftPressed && !buttonLeftPreviouslyPressed) {
+      if (intakeDirection == -1) {
+        Intake.stop();
+        intakeDirection = 0;
+      } else {
+        Intake.spin(reverse, 100, pct);
+        intakeDirection = -1;
+      }
+    }
+    buttonDownPreviouslyPressed = buttonDownPressed;
+    buttonLeftPreviouslyPressed = buttonLeftPressed;
+
+    if (buttonRightPressed && !buttonRightPreviouslyPressed) {
+      LargePiston.set(false);
+      LiftMotors.spinToPosition(0, degrees, 100, pct, false);
+      liftReturningHome = true;
+    }
+    buttonRightPreviouslyPressed = buttonRightPressed;
+
+    if (liftUpPressed && !liftDownPressed) {
+      liftReturningHome = false;
+      LiftMotors.spin(forward, 100, pct);
+    } else if (liftDownPressed && !liftUpPressed) {
+      liftReturningHome = false;
+      LiftMotors.spin(reverse, 100, pct);
+    } else if (!liftReturningHome) {
+      LiftMotors.stop();
+    }
+
+    if (clawRunning && clawTimer.time(msec) >= 5000) {
+      Claw.stop();
+      clawRunning = false;
+    }
 
     wait(20, msec); // Sleep the task for a short amount of time to
                     // prevent wasted resources.
