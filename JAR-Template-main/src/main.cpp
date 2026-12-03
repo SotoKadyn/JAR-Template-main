@@ -121,7 +121,7 @@ void pre_auton() {
   LiftLeft.setPosition(0, degrees);
   LiftRight.setPosition(0, degrees);
   chassis.Gyro.calibrate();
-  while (chassis.Gyro.is_calibrating()) {
+  while (chassis.Gyro.isCalibrating()) {
     wait(20, msec);
   }
   default_constants();
@@ -178,7 +178,7 @@ void pre_auton() {
  */
 
 void autonomous(void) {
-  auto_started = true;
+ /* auto_started = true;
   switch(current_auton_selection){ 
     case 0:
       drive_test();
@@ -204,7 +204,7 @@ void autonomous(void) {
     case 7:
       holonomic_odom_test();
       break;
- }
+ }*/
 }
 
 /*---------------------------------------------------------------------------*/
@@ -287,7 +287,7 @@ void usercontrol(void) {
 
     if (buttonRightPressed && !buttonRightPreviouslyPressed) {
       LargePiston.set(false);
-      LiftMotors.spinToPosition(0, degrees, 100, pct, false);
+      LiftMotors.spinToPosition(0, degrees, false);
       liftReturningHome = true;
     }
     buttonRightPreviouslyPressed = buttonRightPressed;
