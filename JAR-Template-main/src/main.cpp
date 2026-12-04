@@ -233,11 +233,7 @@ void usercontrol(void) {
   bool buttonAPreviouslyPressed = false;
   bool buttonBPreviouslyPressed = false;
   bool buttonDownPreviouslyPressed = false;
-  bool buttonLeftPreviouslyPressed = false;
-  bool buttonRightPreviouslyPressed = false;
   bool clawRunning = false;
-  bool liftReturningHome = false;
-  int pistonMotorTarget = -90;
   int intakeDirection = 0;
   timer clawTimer;
 
@@ -259,8 +255,6 @@ void usercontrol(void) {
     bool buttonAPressed = Controller1.ButtonA.pressing();
     bool buttonBPressed = Controller1.ButtonB.pressing();
     bool buttonDownPressed = Controller1.ButtonDown.pressing();
-    bool buttonLeftPressed = Controller1.ButtonLeft.pressing();
-    bool buttonRightPressed = Controller1.ButtonRight.pressing();
     bool liftUpPressed = Controller1.ButtonR1.pressing();
     bool liftDownPressed = Controller1.ButtonR2.pressing();
 
@@ -286,33 +280,13 @@ void usercontrol(void) {
         intakeDirection = 1;
       }
     }
-    if (buttonLeftPressed && !buttonLeftPreviouslyPressed) {
-      if (intakeDirection == -1) {
-        Intake.stop();
-        intakeDirection = 0;
-      } else {
-        Intake.spin(reverse, 100, pct);
-        intakeDirection = -1;
-      }
-    }
     buttonDownPreviouslyPressed = buttonDownPressed;
-    buttonLeftPreviouslyPressed = buttonLeftPressed;
-
-    if (buttonRightPressed && !buttonRightPreviouslyPressed) {
-      pistonMotorTarget = pistonMotorTarget == -90 ? 90 : -90;
-      PistonMotor.spinToPosition(pistonMotorTarget, degrees, false);
-      LiftMotors.spinToPosition(0, degrees, false);
-      liftReturningHome = true;
-    }
-    buttonRightPreviouslyPressed = buttonRightPressed;
 
     if (liftUpPressed && !liftDownPressed) {
-      liftReturningHome = false;
       LiftMotors.spin(forward, 100, pct);
     } else if (liftDownPressed && !liftUpPressed) {
-      liftReturningHome = false;
       LiftMotors.spin(reverse, 100, pct);
-    } else if (!liftReturningHome) {
+    } else {
       LiftMotors.stop();
     }
 
