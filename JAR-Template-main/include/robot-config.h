@@ -17,6 +17,7 @@ extern motor LiftRight;
 extern motor Claw;
 extern motor Intake;
 extern motor_group LiftMotors;
+extern motor PistonMotor;
 
 
 void  vexcodeInit( void );

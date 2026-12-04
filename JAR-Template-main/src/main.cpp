@@ -118,8 +118,20 @@ bool auto_started = false;
 void pre_auton() {
   // Initializing Robot Configuration. DO NOT REMOVE!
   vexcodeInit();
+  LiftLeft.setPosition(0, degrees);
+  LiftRight.setPosition(0, degrees);
+  LeftFront.setStopping(hold);
+  LeftBack.setStopping(hold);
+  RightFront.setStopping(hold);
+  RightBack.setStopping(hold);
+  LiftLeft.setStopping(hold);
+  LiftRight.setStopping(hold);
+  Claw.setStopping(hold);
+  Intake.setStopping(coast);
+  PistonMotor.setStopping(hold);
+  PistonMotor.setPosition(-90, degrees);
   chassis.Gyro.calibrate();
-  while (chassis.Gyro.is_calibrating()) {
+  while (chassis.Gyro.isCalibrating()) {
     wait(20, msec);
   }
   default_constants();
@@ -177,6 +189,7 @@ void pre_auton() {
 
 void autonomous(void) {
   auto_started = true;
+  /*
   switch(current_auton_selection){ 
     case 0:
       drive_test();
@@ -203,6 +216,7 @@ void autonomous(void) {
       holonomic_odom_test();
       break;
  }
+ */
 }
 
 /*---------------------------------------------------------------------------*/
@@ -216,6 +230,16 @@ void autonomous(void) {
 /*---------------------------------------------------------------------------*/
 
 void usercontrol(void) {
+  bool buttonAPreviouslyPressed = false;
+  bool buttonBPreviouslyPressed = false;
+  bool buttonLeftPreviouslyPressed = false;
+  bool buttonRightPreviouslyPressed = false;
+  bool buttonXPreviouslyPressed = false;
+  bool clawRunning = false;
+  int intakeDirection = 0;
+  int pistonMotorTarget = -90;
+  timer clawTimer;
+
   // User control code here, inside the loop
   while (1) {
     // This is the main execution loop for the user control program.
@@ -230,6 +254,68 @@ void usercontrol(void) {
     //Replace this line with chassis.control_tank(); for tank drive 
     //or chassis.control_holonomic(); for holo drive.
     chassis.control_arcade();
+
+    bool buttonAPressed = Controller1.ButtonA.pressing();
+    bool buttonBPressed = Controller1.ButtonB.pressing();
+    bool buttonLeftPressed = Controller1.ButtonLeft.pressing();
+    bool buttonRightPressed = Controller1.ButtonRight.pressing();
+    bool buttonXPressed = Controller1.ButtonX.pressing();
+    bool liftUpPressed = Controller1.ButtonR1.pressing();
+    bool liftDownPressed = Controller1.ButtonR2.pressing();
+
+    if (buttonAPressed && !buttonAPreviouslyPressed) {
+      Claw.spin(forward, 100, pct);
+      clawTimer.reset();
+      clawRunning = true;
+    } else if (buttonBPressed && !buttonBPreviouslyPressed) {
+      Claw.spin(reverse, 100, pct);
+      clawTimer.reset();
+      clawRunning = true;
+    }
+
+    buttonAPreviouslyPressed = buttonAPressed;
+    buttonBPreviouslyPressed = buttonBPressed;
+
+    if (buttonLeftPressed && !buttonLeftPreviouslyPressed) {
+      if (intakeDirection == 1) {
+        Intake.stop();
+        intakeDirection = 0;
+      } else {
+        Intake.spin(forward, 100, pct);
+        intakeDirection = 1;
+      }
+    }
+    buttonLeftPreviouslyPressed = buttonLeftPressed;
+
+    if (buttonRightPressed && !buttonRightPreviouslyPressed) {
+      if (intakeDirection == -1) {
+        Intake.stop();
+        intakeDirection = 0;
+      } else {
+        Intake.spin(reverse, 100, pct);
+        intakeDirection = -1;
+      }
+    }
+    buttonRightPreviouslyPressed = buttonRightPressed;
+
+    if (buttonXPressed && !buttonXPreviouslyPressed) {
+      pistonMotorTarget = pistonMotorTarget == -90 ? 90 : -90;
+      PistonMotor.spinToPosition(pistonMotorTarget, degrees, false);
+    }
+    buttonXPreviouslyPressed = buttonXPressed;
+
+    if (liftUpPressed && !liftDownPressed) {
+      LiftMotors.spin(forward, 100, pct);
+    } else if (liftDownPressed && !liftUpPressed) {
+      LiftMotors.spin(reverse, 100, pct);
+    } else {
+      LiftMotors.stop();
+    }
+
+    if (clawRunning && clawTimer.time(msec) >= 5000) {
+      Claw.stop();
+      clawRunning = false;
+    }
 
     wait(20, msec); // Sleep the task for a short amount of time to
                     // prevent wasted resources.
