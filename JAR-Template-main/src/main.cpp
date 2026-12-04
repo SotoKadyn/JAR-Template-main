@@ -120,6 +120,16 @@ void pre_auton() {
   vexcodeInit();
   LiftLeft.setPosition(0, degrees);
   LiftRight.setPosition(0, degrees);
+  LeftFront.setStopping(hold);
+  LeftBack.setStopping(hold);
+  RightFront.setStopping(hold);
+  RightBack.setStopping(hold);
+  LiftLeft.setStopping(hold);
+  LiftRight.setStopping(hold);
+  Claw.setStopping(hold);
+  Intake.setStopping(coast);
+  PistonMotor.setStopping(hold);
+  PistonMotor.setPosition(-90, degrees);
   chassis.Gyro.calibrate();
   while (chassis.Gyro.isCalibrating()) {
     wait(20, msec);
@@ -178,7 +188,8 @@ void pre_auton() {
  */
 
 void autonomous(void) {
- /* auto_started = true;
+  auto_started = true;
+  /*
   switch(current_auton_selection){ 
     case 0:
       drive_test();
@@ -204,7 +215,8 @@ void autonomous(void) {
     case 7:
       holonomic_odom_test();
       break;
- }*/
+ }
+ */
 }
 
 /*---------------------------------------------------------------------------*/
@@ -225,6 +237,7 @@ void usercontrol(void) {
   bool buttonRightPreviouslyPressed = false;
   bool clawRunning = false;
   bool liftReturningHome = false;
+  int pistonMotorTarget = -90;
   int intakeDirection = 0;
   timer clawTimer;
 
@@ -286,7 +299,8 @@ void usercontrol(void) {
     buttonLeftPreviouslyPressed = buttonLeftPressed;
 
     if (buttonRightPressed && !buttonRightPreviouslyPressed) {
-      LargePiston.set(false);
+      pistonMotorTarget = pistonMotorTarget == -90 ? 90 : -90;
+      PistonMotor.spinToPosition(pistonMotorTarget, degrees, false);
       LiftMotors.spinToPosition(0, degrees, false);
       liftReturningHome = true;
     }
