@@ -1,8 +1,20 @@
-<p align="left">
-<img src="https://img.shields.io/github/downloads/JacksonAreaRobotics/JAR-Template/total?style=flat-square&color=yellow">
-<img src="https://img.shields.io/github/stars/JacksonAreaRobotics/JAR-Template?style=flat-square&color=yellow">
-<img src="https://img.shields.io/badge/version-v1.2.0-yellow?style=flat-square">
-</p>
+## 833658 Pinnacle Robot
+
+This version is configured for the Pinnacle team's robot with arcade drive and the custom lift, claw, and intake controls in `main.cpp`.
+
+### Driver Controls
+- **Left joystick, vertical axis:** Drive forward and backward
+- **Right joystick, horizontal axis:** Turn left and right
+- **A:** Run the claw forward for 5 seconds
+- **B:** Run the claw backward for 5 seconds
+- **Left button:** Toggle the intake forward on/off
+- **Right button:** Toggle the intake backward on/off
+- **X:** Toggle the piston motor between -90° and 90°
+- **R1:** Raise the lift
+- **R2:** Lower the lift
+- **Releasing R1/R2:** Stop the lift
+
+The Up controller button is not currently assigned.
 
 # JAR Template
 A simple and powerful VEXcode library featuring PID, odometry, and custom motion algorithms.
@@ -35,5 +47,3 @@ Earlier tutorials like installing and writing your first auton.
 ## [Advanced Tutorials](https://jacksonarearobotics.github.io/JAR-Template/advanced-tutorials)
 
 Later tutorials like customizing algorithms and motion chaining.
-
-Developed by Josh, from 2775V of Jackson Area Robotics. Big thanks to Samuel from 2775V, Daniel (2029C), Javier, Mikey, Ryan (4253B), Leo, JerryLum, and Nick (QUEEN) from VTOW and JPearman from the Vex Forum, whose assistance made this project possible.

@@ -232,9 +232,12 @@ void autonomous(void) {
 void usercontrol(void) {
   bool buttonAPreviouslyPressed = false;
   bool buttonBPreviouslyPressed = false;
-  bool buttonDownPreviouslyPressed = false;
+  bool buttonLeftPreviouslyPressed = false;
+  bool buttonRightPreviouslyPressed = false;
+  bool buttonXPreviouslyPressed = false;
   bool clawRunning = false;
   int intakeDirection = 0;
+  int pistonMotorTarget = -90;
   timer clawTimer;
 
   // User control code here, inside the loop
@@ -254,7 +257,9 @@ void usercontrol(void) {
 
     bool buttonAPressed = Controller1.ButtonA.pressing();
     bool buttonBPressed = Controller1.ButtonB.pressing();
-    bool buttonDownPressed = Controller1.ButtonDown.pressing();
+    bool buttonLeftPressed = Controller1.ButtonLeft.pressing();
+    bool buttonRightPressed = Controller1.ButtonRight.pressing();
+    bool buttonXPressed = Controller1.ButtonX.pressing();
     bool liftUpPressed = Controller1.ButtonR1.pressing();
     bool liftDownPressed = Controller1.ButtonR2.pressing();
 
@@ -271,7 +276,7 @@ void usercontrol(void) {
     buttonAPreviouslyPressed = buttonAPressed;
     buttonBPreviouslyPressed = buttonBPressed;
 
-    if (buttonDownPressed && !buttonDownPreviouslyPressed) {
+    if (buttonLeftPressed && !buttonLeftPreviouslyPressed) {
       if (intakeDirection == 1) {
         Intake.stop();
         intakeDirection = 0;
@@ -280,7 +285,24 @@ void usercontrol(void) {
         intakeDirection = 1;
       }
     }
-    buttonDownPreviouslyPressed = buttonDownPressed;
+    buttonLeftPreviouslyPressed = buttonLeftPressed;
+
+    if (buttonRightPressed && !buttonRightPreviouslyPressed) {
+      if (intakeDirection == -1) {
+        Intake.stop();
+        intakeDirection = 0;
+      } else {
+        Intake.spin(reverse, 100, pct);
+        intakeDirection = -1;
+      }
+    }
+    buttonRightPreviouslyPressed = buttonRightPressed;
+
+    if (buttonXPressed && !buttonXPreviouslyPressed) {
+      pistonMotorTarget = pistonMotorTarget == -90 ? 90 : -90;
+      PistonMotor.spinToPosition(pistonMotorTarget, degrees, false);
+    }
+    buttonXPreviouslyPressed = buttonXPressed;
 
     if (liftUpPressed && !liftDownPressed) {
       LiftMotors.spin(forward, 100, pct);
